@@ -1,0 +1,213 @@
+# AI Content Royalty Distribution System
+
+A decentralized platform for managing intellectual property rights and royalty distribution for AI-generated digital content including art, music, text, and multimedia assets. Built on the Stacks blockchain using Clarity smart contracts.
+
+##  Overview
+The AI Content Royalty Distribution System provides transparent tracking, automated payments, and fair compensation for creators of AI-generated content. It enables content creators to register their digital assets, set access prices, configure royalty distributions, and automatically receive payments when users access their content.
+
+##  Key Features
+- **Content Registration**: Register AI-generated content with comprehensive metadata
+- **Automated Royalty Distribution**: Transparent and automatic payment distribution
+- **Multi-Beneficiary Support**: Configure multiple beneficiaries per content piece
+- **Access Control**: Pay-per-access model with customizable pricing
+- **Revenue Analytics**: Detailed tracking of earnings and platform metrics
+- **Secure Withdrawals**: Safe earnings withdrawal system
+- **Administrative Controls**: Platform fee management and system configuration
+
+##  Prerequisites
+- [Clarinet](https://docs.hiro.so/clarinet) - Stacks development environment
+- [Stacks Wallet](https://www.hiro.so/wallet) - For interacting with the contract
+- Node.js (for testing) - Version 14 or higher
+
+##  Installation
+1. Clone the repository:
+```bash
+git clone https://github.com/your-repo/ai-content-royalty-system.git
+cd ai-content-royalty-system
+```
+
+2. Install Clarinet (if not already installed):
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.clarinet.run | sh
+```
+
+3. Initialize the project:
+```bash
+clarinet check
+```
+
+4. Run tests:
+```bash
+npm install
+npm test
+```
+
+##  Contract Architecture
+### Core Components
+
+#### Data Structures
+- **digital-content-registry**: Primary content metadata storage
+- **beneficiary-allocation-table**: Royalty distribution configuration
+- **user-content-interactions**: Payment and access history
+- **platform-revenue-analytics**: System performance metrics
+- **withdrawable-earnings-queue**: Pending withdrawal management
+
+#### Security Features
+- Input validation for all user data
+- Access control with creator-only functions
+- Bounds checking for all numeric inputs
+- Existence validation for content references
+- Buffer and string length validation
+
+##  Usage Guide
+### For Content Creators
+
+#### 1. Register New Content
+```clarity
+(contract-call? .content-revenue-engine register-ai-generated-content
+  "GPT-4-Vision"                    ;; AI model used
+  0x1234567890abcdef...            ;; Content fingerprint (32 bytes)
+  u"My AI Artwork"                 ;; Title
+  u"Beautiful AI-generated artwork" ;; Description
+  "digital-art"                    ;; Media category
+  u5000000)                        ;; Access price (5 STX)
+```
+
+#### 2. Configure Beneficiaries
+```clarity
+(contract-call? .content-revenue-engine configure-royalty-beneficiary
+  u1                               ;; Content ID
+  'SP1ABC123...                    ;; Beneficiary address
+  u2500)                          ;; 25% allocation (in basis points)
+```
+
+#### 3. Update Content Settings
+```clarity
+;; Update pricing
+(contract-call? .content-revenue-engine update-content-access-pricing
+  u1                               ;; Content ID
+  u3000000)                        ;; New price (3 STX)
+
+;; Toggle active status
+(contract-call? .content-revenue-engine modify-content-active-status
+  u1                               ;; Content ID
+  false)                          ;; Deactivate content
+```
+
+#### 4. Withdraw Earnings
+```clarity
+(contract-call? .content-revenue-engine execute-earnings-withdrawal)
+```
+
+### For Content Consumers
+#### Access Content
+```clarity
+(contract-call? .content-revenue-engine process-content-access-payment
+  u1)                              ;; Content ID
+```
+
+### Query Functions
+#### Get Content Details
+```clarity
+(contract-call? .content-revenue-engine get-content-registration-details u1)
+```
+
+#### Check Earnings
+```clarity
+(contract-call? .content-revenue-engine get-withdrawable-balance tx-sender)
+```
+
+#### View Interaction History
+```clarity
+(contract-call? .content-revenue-engine get-user-interaction-history u1 tx-sender)
+```
+
+##  Configuration
+### System Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `maximum-royalty-percentage` | 10000 | 100% in basis points |
+| `default-platform-fee-rate` | 250 | 2.5% platform fee |
+| `minimum-access-payment` | 1000000 | 1 STX minimum payment |
+| `maximum-beneficiaries-per-content` | 10 | Max beneficiaries per content |
+| `revenue-tracking-period` | 2016 | ~1 week in blocks |
+
+### Administrative Functions
+#### Update Platform Fee
+```clarity
+(contract-call? .content-revenue-engine update-platform-fee-configuration u300)
+;; Sets platform fee to 3%
+```
+
+#### Adjust Minimum Payment
+```clarity
+(contract-call? .content-revenue-engine adjust-minimum-payment-threshold u500000)
+;; Sets minimum to 0.5 STX
+```
+
+##  Error Codes
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | ERR-UNAUTHORIZED-ACCESS | User lacks required permissions |
+| u101 | ERR-OWNER-PRIVILEGES-REQUIRED | Administrator access required |
+| u102 | ERR-CONTENT-NOT-REGISTERED | Content ID doesn't exist |
+| u103 | ERR-INVALID-ROYALTY-PERCENTAGE | Percentage outside valid range |
+| u104 | ERR-INSUFFICIENT-PAYMENT-BALANCE | Insufficient STX balance |
+| u105 | ERR-DUPLICATE-CONTENT-REGISTRATION | Content already registered |
+| u106 | ERR-NO-WITHDRAWABLE-EARNINGS | No earnings available |
+| u107 | ERR-INVALID-RECIPIENT-ADDRESS | Invalid beneficiary address |
+| u108 | ERR-CONTENT-DEACTIVATED-STATUS | Content is not active |
+| u109 | ERR-PAYMENT-PROCESSING-FAILED | Payment transaction failed |
+| u110 | ERR-BENEFICIARY-LIMIT-EXCEEDED | Too many beneficiaries |
+| u111 | ERR-INVALID-INPUT-DATA | Input validation failed |
+| u112 | ERR-INVALID-CONTENT-ID | Content ID validation failed |
+
+##  Testing
+Run the test suite:
+```bash
+npm test
+```
+
+Run specific test files:
+```bash
+clarinet test tests/content-registration.test.ts
+clarinet test tests/payment-processing.test.ts
+clarinet test tests/royalty-distribution.test.ts
+```
+
+##  Security Features
+### Input Validation
+- All string inputs validated for length and content
+- Buffer inputs verified for exact size requirements
+- Numeric inputs bounded and range-checked
+- Content ID existence verification
+
+### Access Control
+- Creator-only functions for content management
+- Administrator-only system configuration
+- Beneficiary validation and limits
+
+### Financial Security
+- Balance verification before transfers
+- Overflow protection in calculations
+- Withdrawal amount validation
+- Platform fee bounds checking
+
+##  Deployment
+### Testnet Deployment
+```bash
+clarinet publish --testnet
+```
+
+### Mainnet Deployment
+```bash
+clarinet publish --mainnet
+```
+
+##  Gas Optimization
+The contract is optimized for gas efficiency:
+- Efficient data structures and lookups
+- Minimal storage operations
+- Optimized calculation functions
+- Batch operations where possible
